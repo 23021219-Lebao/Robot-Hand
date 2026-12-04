@@ -18,11 +18,11 @@ def set_pulse(channel, us):
 # CẤU HÌNH SERVO MG996R (GỐC NGÓN TAY - 360 ĐỘ)
 # ==========================================
 servos_config = {
-    'Y': {'channel': 0, 'close_us': 850, 'stop_us': 1650, 'open_us': 2700, 'close_time': 2000, 'open_time': 1500},
-    'R': {'channel': 1, 'close_us': 2100, 'stop_us': 1600, 'open_us': 1225, 'close_time': 2200, 'open_time': 1700},
-    'G': {'channel': 2, 'close_us': 1400, 'stop_us': 1600, 'open_us': 2300, 'close_time': 3000, 'open_time': 1000},
-    'O': {'channel': 3, 'close_us': 2500, 'stop_us': 1700, 'open_us': 700, 'close_time': 2000, 'open_time': 1500},
-    'B': {'channel': 4, 'close_us': 2600, 'stop_us': 1700, 'open_us': 600, 'close_time': 2000, 'open_time': 1500}
+    'Y': {'channel': 0, 'close_us': 850, 'stop_us': 1650, 'open_us': 2500, 'close_time': 2000, 'open_time': 1500},
+    'R': {'channel': 1, 'close_us': 2100, 'stop_us': 1700, 'open_us': 1225, 'close_time': 2000,  'open_time':2000},
+    'G': {'channel': 2, 'close_us': 1300, 'stop_us': 1700, 'open_us': 2200, 'close_time': 1000, 'open_time': 200},
+    'O': {'channel': 3, 'close_us': 2500, 'stop_us': 1700, 'open_us': 700, 'close_time': 2000,  'open_time': 1500},
+    'B': {'channel': 4, 'close_us': 2300, 'stop_us': 1700, 'open_us': 800, 'close_time': 3000, 'open_time': 2000}
 }
 
 # ==========================================

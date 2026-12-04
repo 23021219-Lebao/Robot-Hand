@@ -1,7 +1,7 @@
 from machine import Pin, ADC
 import time
 
-fsr = ADC(Pin(39))
+fsr = ADC(Pin(32))
 fsr.atten(ADC.ATTN_11DB)
 fsr.width(ADC.WIDTH_12BIT)
 
