@@ -224,7 +224,10 @@ void processCommand(String cmd) {
     allOpenActive = false;
     thumbWaiting = false;
     palmStabilizing = false;
+    autoGraspEnabled = false;
+    palmReady = false;
     for (int i = 0; i < NUM_FINGERS; i++) commandServo(i, 'S', nowMs);
+    Serial.println("MSG:DUNG KHAN CAP -> DA TAT TU DONG NAM");
   } else if (cmd.startsWith("AUTO ")) {
     autoGraspEnabled = (cmd.substring(5).toInt() == 1);
     palmStabilizing = false;
@@ -274,7 +277,9 @@ void processCommand(String cmd) {
   } else if (cmd.length() >= 3 && cmd.charAt(1) == 'A') {
     int idx = findFinger(cmd.charAt(0));
     if (idx >= 0) {
-      int target = constrain(cmd.substring(2).toInt(), 70, 110);
+      int minAng = (idx == 0) ? 0 : 70;     // Ngón cái (G): 0° - 180°
+      int maxAng = (idx == 0) ? 180 : 110;  // 4 ngón còn lại: 70° - 110°
+      int target = constrain(cmd.substring(2).toInt(), minAng, maxAng);
       fingers[idx].mg90TargetUs = 500 + (target * 2000) / 180;
     }
   } else if (cmd.length() == 2) {
@@ -312,7 +317,7 @@ void setup() {
     setPulse(fingers[i].mg90Ch, fingers[i].mg90CurrentUs);
   }
 
-  Serial.println("MSG:ESP32 SAN SANG (PALM > 1000)");
+  Serial.println("MSG:ESP32 SAN SANG (PALM > 1000 | G: 0-180)");
 }
 
 void loop() {

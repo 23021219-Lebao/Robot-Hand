@@ -20,8 +20,8 @@ class RobotHandGUI:
     def __init__(self, root):
         self.root = root
         self.root.title("Bảng Điều Khiển & Khảo Sát Lực Bàn Tay Robot 5 Ngón")
-        self.root.geometry("1040x720")
-        self.root.minsize(980, 680)
+        self.root.geometry("1220x720")
+        self.root.minsize(1120, 680)
 
         self.ser = None
         self.running = False
@@ -64,13 +64,13 @@ class RobotHandGUI:
         row1.pack(fill="x", pady=(0, 6))
 
         ttk.Label(row1, text="Lực Lòng bàn tay:", font=("Segoe UI", 9, "bold")).pack(side="left")
-        self.pb_palm = ttk.Progressbar(row1, maximum=4095, length=240)
+        self.pb_palm = ttk.Progressbar(row1, maximum=4095, length=160)
         self.pb_palm.pack(side="left", padx=8)
-        self.lbl_palm = ttk.Label(row1, text="0  (Mốc: 0)", width=18, font=("Consolas", 10, "bold"))
+        self.lbl_palm = ttk.Label(row1, text="0  (Mốc: 0)", width=15, font=("Consolas", 10, "bold"))
         self.lbl_palm.pack(side="left")
 
         self.lbl_total = ttk.Label(row1, text="Tổng 5 ngón: 0 / 0", font=("Consolas", 10, "bold"), foreground="#0055aa")
-        self.lbl_total.pack(side="left", padx=15)
+        self.lbl_total.pack(side="left", padx=12)
 
         tk.Button(row1, text="DỪNG KHẨN CẤP (ALLS)", bg="#d93025", fg="white", font=("Segoe UI", 9, "bold"),
                   command=self._emergency_stop).pack(side="right", padx=4)
@@ -112,7 +112,7 @@ class RobotHandGUI:
         grid_frame = ttk.LabelFrame(self.root, text="Điều khiển từng ngón & Phản hồi cảm biến FSR / Công tắc hành trình", padding=8)
         grid_frame.pack(fill="both", expand=True, padx=10, pady=4)
 
-        headers = ["Ngón tay", "Trạng thái", "Servo Gốc (MG996R)", "Đầu ngón MG90 (70°-110°)", "Cảm biến lực FSR (0-4095)", "Limit", "Trọng số W"]
+        headers = ["Ngón tay", "Trạng thái", "Servo Gốc (MG996R)", "Đầu ngón MG90 (G: 0°-180°)", "Cảm biến lực FSR (0-4095)", "Limit", "Trọng số W"]
         for col, text in enumerate(headers):
             ttk.Label(grid_frame, text=text, font=("Segoe UI", 9, "bold")).grid(row=0, column=col, padx=6, pady=4, sticky="w")
 
@@ -132,8 +132,9 @@ class RobotHandGUI:
             f_mg = ttk.Frame(grid_frame)
             f_mg.grid(row=idx, column=3, padx=4)
             mg_var = tk.IntVar(value=90)
-            lbl_ang = ttk.Label(f_mg, text="90°", width=4, font=("Consolas", 9))
-            sc = ttk.Scale(f_mg, from_=70, to=110, orient="horizontal", length=120, variable=mg_var,
+            lbl_ang = ttk.Label(f_mg, text="90°", width=5, font=("Consolas", 9))
+            min_ang, max_ang = (0, 180) if key == 'G' else (70, 110)
+            sc = ttk.Scale(f_mg, from_=min_ang, to=max_ang, orient="horizontal", length=140, variable=mg_var,
                            command=lambda val, k=key, lbl=lbl_ang: self._on_mg90_change(k, val, lbl))
             sc.pack(side="left")
             lbl_ang.pack(side="left", padx=4)
@@ -194,7 +195,7 @@ class RobotHandGUI:
                 self.lbl_conn.config(text=f"● Đã kết nối ({port})", foreground="green")
                 self._append_log(f"Đã mở cổng {port} @ 115200 baud.")
             except Exception as e:
-                messagebox.showerror("Không thể kết nối", f"Hãy đóng Thonny trước khi kết nối!\nChi tiết: {e}")
+                messagebox.showerror("Không thể kết nối", f"Hãy đóng Arduino Serial Monitor / Thonny trước khi kết nối!\nChi tiết: {e}")
 
     def _disconnect(self):
         self.running = False
@@ -270,6 +271,11 @@ class RobotHandGUI:
             self.csv_writer.writerow([t_sec, palm, moc, tot_force, tot_target] + forces + targets + lims)
 
     # --- Sự kiện điều khiển ---
+    def _emergency_stop(self):
+        self.send_cmd("ALLS")
+        self.var_auto.set(False)
+        self.send_cmd("AUTO 0")
+
     def _on_mg90_change(self, key, val, lbl):
         angle = int(round(float(val)))
         lbl.config(text=f"{angle}°")
@@ -285,11 +291,6 @@ class RobotHandGUI:
             self.last_mg90_sent[key] = angle
             self.widgets[key]['mg_var'].set(angle)
             self.widgets[key]['mg_lbl'].config(text=f"{angle}°")
-
-    def _emergency_stop(self):
-        self.send_cmd("ALLS")
-        self.var_auto.set(False)
-        self.send_cmd("AUTO 0")
 
     def _apply_k(self):
         self.send_cmd(f"K {self.entry_k.get().strip()}")
